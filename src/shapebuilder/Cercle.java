@@ -1,6 +1,8 @@
 package shapebuilder;
 
-public class Cercle {
+import java.awt.*;
+
+public class Cercle extends Form{
 
     private double rayon;
     public Cercle(double rayon) {
@@ -11,5 +13,13 @@ public class Cercle {
     }
     public void setRayon(double rayon) {
         this.rayon = rayon;
+    }
+    @Override
+    public double calculerAire() {
+        return Math.PI * rayon * rayon;
+    }
+    @Override
+    public double calculerPerimetre() {
+        return 2 * Math.PI * rayon;
     }
 }

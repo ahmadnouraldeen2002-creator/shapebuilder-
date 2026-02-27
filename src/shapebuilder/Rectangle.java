@@ -1,6 +1,6 @@
 package shapebuilder;
 
-public class Rectangle {
+public class Rectangle extends Form{
     private double largeur;
     private double hauteur;
 
@@ -19,5 +19,13 @@ public class Rectangle {
     }
     public void setHauteur(double hauteur) {
         this.hauteur = hauteur;
+    }
+    @Override
+    public double calculerAire() {
+        return largeur * hauteur;
+    }
+    @Override
+    public double calculerPerimetre() {
+        return 2*(largeur+hauteur);
     }
 }

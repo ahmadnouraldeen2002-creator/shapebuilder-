@@ -1,6 +1,6 @@
 package shapebuilder;
 
-public class Carre {
+public class Carre  extends Form {
     private double cote;
 
     public Carre(double cote) {
@@ -11,5 +11,14 @@ public class Carre {
     }
     public void setCote(double cote) {
         this.cote = cote;
+    }
+    @Override
+    public double calculerAire() {
+        return cote * cote;
+    }
+
+    @Override
+    public double calculerPerimetre() {
+        return 4 * cote;
     }
 }

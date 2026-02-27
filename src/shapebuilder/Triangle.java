@@ -1,6 +1,6 @@
 package shapebuilder;
 
-public class Triangle {
+public class Triangle extends Form {
     private double base;
     private double hauteur;
 
@@ -19,5 +19,14 @@ public class Triangle {
     }
     public void setHauteur(double hauteur) {
         this.hauteur = hauteur;
+    }
+    @Override
+    public double calculerAire() {
+        return (base * hauteur) / 2;
+    }
+    @Override
+    public double calculerPerimetre() {
+        double hypotenuse = Math.sqrt(base * base + hauteur * hauteur);
+        return base + hauteur + hypotenuse;
     }
 }
