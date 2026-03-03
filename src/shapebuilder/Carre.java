@@ -4,6 +4,7 @@ public class Carre  extends Form {
     private double cote;
 
     public Carre(double cote) {
+        super("Carre");
         this.cote = cote;
     }
     public double getCote() {

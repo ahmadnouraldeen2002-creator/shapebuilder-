@@ -6,6 +6,7 @@ public class Cercle extends Form{
 
     private double rayon;
     public Cercle(double rayon) {
+        super("Cercle");
         this.rayon = rayon;
     }
     public double getRayon() {

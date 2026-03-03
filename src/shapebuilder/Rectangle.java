@@ -5,6 +5,7 @@ public class Rectangle extends Form{
     private double hauteur;
 
     public Rectangle(double largeur, double hauteur) {
+        super("Rectangle");
         this.largeur = largeur;
         this.hauteur = hauteur;
     }

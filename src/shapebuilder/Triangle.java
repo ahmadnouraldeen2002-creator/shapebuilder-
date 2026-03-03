@@ -5,6 +5,7 @@ public class Triangle extends Form {
     private double hauteur;
 
     public Triangle(double base, double hauteur) {
+        super("Triangle");
         this.base = base;
         this.hauteur = hauteur;
     }
