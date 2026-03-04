@@ -1,9 +1,6 @@
 package shapebuilder;
 
-import java.awt.*;
-
 public class Cercle extends Form{
-
     private double rayon;
     public Cercle(double rayon) {
         super("Cercle");
@@ -13,6 +10,7 @@ public class Cercle extends Form{
         return rayon;
     }
     public void setRayon(double rayon) {
+        if (rayon <= 0) throw new IllegalArgumentException("rayon > 0");
         this.rayon = rayon;
     }
     @Override

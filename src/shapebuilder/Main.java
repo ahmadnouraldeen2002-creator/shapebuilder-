@@ -6,19 +6,12 @@ public class Main {
 
         Form[] formes = {
                 new Rectangle(3, 2),
-                new Triangle(3, 2),
+                new Triangle(3, 2,4),
                 new Carre(2),
                 new Cercle(1)
         };
-
-        System.out.println("=== Liste des formes ===");
-
         for (Form f : formes) {
-            System.out.println(
-                    f.getNom()
-                            + " | aire = " + f.calculerAire()
-                            + " | perimetre = " + f.calculerPerimetre()
-            );
+            System.out.println(f);
         }
     }
 }

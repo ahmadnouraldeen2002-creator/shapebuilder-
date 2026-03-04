@@ -11,6 +11,7 @@ public class Carre  extends Form {
         return cote;
     }
     public void setCote(double cote) {
+        if (cote <= 0) throw new IllegalArgumentException("cote > 0");
         this.cote = cote;
     }
     @Override

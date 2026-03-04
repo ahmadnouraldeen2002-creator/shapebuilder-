@@ -1,33 +1,31 @@
 package shapebuilder;
 
 public class Triangle extends Form {
-    private double base;
-    private double hauteur;
-
-    public Triangle(double base, double hauteur) {
+    private final double coteA;
+    private final double coteB;
+    private final double coteC;
+    public Triangle(double coteA, double coteB, double coteC) {
         super("Triangle");
-        this.base = base;
-        this.hauteur = hauteur;
-    }
-    public double getBase() {
-        return base;
-    }
-    public void setBase(double base) {
-        this.base = base;
-    }
-    public double getHauteur() {
-        return hauteur;
-    }
-    public void setHauteur(double hauteur) {
-        this.hauteur = hauteur;
-    }
-    @Override
-    public double calculerAire() {
-        return (base * hauteur) / 2;
+        if (coteA <= 0 || coteB <= 0 || coteC <= 0) {
+            throw new IllegalArgumentException("Les cotes doivent etre > 0");
+        }
+        if (coteA + coteB <= coteC || coteA + coteC <= coteB || coteB + coteC <= coteA) {
+            throw new IllegalArgumentException("Triangle invalide");
+        }
+        this.coteA = coteA;
+        this.coteB = coteB;
+        this.coteC = coteC;
     }
     @Override
     public double calculerPerimetre() {
-        double hypotenuse = Math.sqrt(base * base + hauteur * hauteur);
-        return base + hauteur + hypotenuse;
+        return coteA + coteB + coteC;
+    }
+
+    @Override
+    public double calculerAire() {
+        double demiPerimetre = calculerPerimetre() / 2.0;
+        return Math.sqrt(
+                demiPerimetre * (demiPerimetre - coteA) * (demiPerimetre - coteB) * (demiPerimetre - coteC)
+        );
     }
 }

@@ -6,19 +6,21 @@ public class Rectangle extends Form{
 
     public Rectangle(double largeur, double hauteur) {
         super("Rectangle");
-        this.largeur = largeur;
-        this.hauteur = hauteur;
+        setLargeur(largeur);
+        setHauteur(hauteur);
     }
     public double getLargeur() {
         return largeur;
     }
     public void setLargeur(double largeur) {
+        if (largeur <= 0) throw new IllegalArgumentException("largeur > 0");
         this.largeur = largeur;
     }
     public double getHauteur() {
         return hauteur;
     }
     public void setHauteur(double hauteur) {
+        if (hauteur <= 0) throw new IllegalArgumentException("hauteur > 0");
         this.hauteur = hauteur;
     }
     @Override
