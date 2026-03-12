@@ -5,13 +5,15 @@ public class Carre  extends Form {
 
     public Carre(double cote) {
         super("Carre");
-        this.cote = cote;
+        setCote(cote);
     }
     public double getCote() {
         return cote;
     }
     public void setCote(double cote) {
-        if (cote <= 0) throw new IllegalArgumentException("cote > 0");
+        if (cote <= 0) {
+            throw new IllegalArgumentException("cote > 0");
+        }
         this.cote = cote;
     }
     @Override

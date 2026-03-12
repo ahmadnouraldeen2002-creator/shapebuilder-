@@ -44,4 +44,16 @@ public class ConstructionTest {
         Construction construction = new Construction();
         assertThrows(IllegalArgumentException.class, () -> construction.ajouterForme(null));
     }
+    @Test
+    void givenInvalidCarre_whenConstruct_thenThrowException() {
+        assertThrows(IllegalArgumentException.class, () -> new Carre(-2));
+    }
+    @Test
+    void givenInvalidCercle_whenConstruct_thenThrowException() {
+        assertThrows(IllegalArgumentException.class, () -> new Cercle(0));
+    }
+    @Test
+    void givenCercleRayon1_whenCalculerAire_thenPi() {
+        assertEquals(Math.PI, new Cercle(1).calculerAire(), 1e-9);
+    }
 }
