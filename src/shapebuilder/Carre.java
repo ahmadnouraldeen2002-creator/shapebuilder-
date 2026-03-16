@@ -1,8 +1,9 @@
 package shapebuilder;
-
-public class Carre  extends Form {
+public class Carre extends Form {
     private double cote;
-
+    public Carre() {
+        super("Carre");
+    }
     public Carre(double cote) {
         super("Carre");
         setCote(cote);
@@ -20,7 +21,6 @@ public class Carre  extends Form {
     public double calculerAire() {
         return cote * cote;
     }
-
     @Override
     public double calculerPerimetre() {
         return 4 * cote;

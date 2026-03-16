@@ -1,7 +1,9 @@
 package shapebuilder;
-
-public class Cercle extends Form{
+public class Cercle extends Form {
     private double rayon;
+    public Cercle() {
+        super("Cercle");
+    }
     public Cercle(double rayon) {
         super("Cercle");
         setRayon(rayon);

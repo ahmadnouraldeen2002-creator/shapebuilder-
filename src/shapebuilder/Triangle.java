@@ -1,5 +1,4 @@
 package shapebuilder;
-
 public class Triangle extends Form {
     private final double coteA;
     private final double coteB;
@@ -16,11 +15,19 @@ public class Triangle extends Form {
         this.coteB = coteB;
         this.coteC = coteC;
     }
+    public double getCoteA() {
+        return coteA;
+    }
+    public double getCoteB() {
+        return coteB;
+    }
+    public double getCoteC() {
+        return coteC;
+    }
     @Override
     public double calculerPerimetre() {
         return coteA + coteB + coteC;
     }
-
     @Override
     public double calculerAire() {
         double demiPerimetre = calculerPerimetre() / 2.0;

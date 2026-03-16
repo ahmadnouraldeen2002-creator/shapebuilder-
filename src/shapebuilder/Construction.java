@@ -25,4 +25,7 @@ public class Construction {
         }
         return total;
     }
+    public List<Form> getFormes() {
+        return formes;
+    }
 }
