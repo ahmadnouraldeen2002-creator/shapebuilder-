@@ -1,8 +1,16 @@
 package shapebuilder;
+import jakarta.persistence.Entity;
+
+@Entity
 public class Triangle extends Form {
-    private final double coteA;
-    private final double coteB;
-    private final double coteC;
+    private double coteA;
+    private double coteB;
+    private double coteC;
+
+    public Triangle() {
+        super("Triangle");
+    }
+
     public Triangle(double coteA, double coteB, double coteC) {
         super("Triangle");
         if (coteA <= 0 || coteB <= 0 || coteC <= 0) {

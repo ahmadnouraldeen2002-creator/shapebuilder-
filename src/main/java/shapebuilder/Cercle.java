@@ -1,4 +1,7 @@
 package shapebuilder;
+import jakarta.persistence.Entity;
+
+@Entity
 public class Cercle extends Form {
     private double rayon;
     public Cercle() {

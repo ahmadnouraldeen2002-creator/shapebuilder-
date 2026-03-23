@@ -35,9 +35,9 @@ public class FormController {
             @ApiResponse(responseCode = "200", description = "Forme trouvée"),
             @ApiResponse(responseCode = "404", description = "Forme introuvable")
     })
-    @GetMapping("/{index}")
-    public ResponseEntity<Form> getFormeByIndex(@PathVariable int index) {
-        return ResponseEntity.ok(formService.getByIndex(index));
+    @GetMapping("/{id}")
+    public ResponseEntity<Form> getFormeById(@PathVariable Long id) {
+        return ResponseEntity.ok(formService.getById(id));
     }
 
     @Operation(summary = "Ajouter une nouvelle forme")
@@ -47,8 +47,8 @@ public class FormController {
     })
     @PostMapping
     public ResponseEntity<Form> addForme(@RequestBody Form forme) {
-        Form createdForm = formService.add(forme);
-        return ResponseEntity.status(HttpStatus.CREATED).body(createdForm);
+        Form created = formService.add(forme);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @Operation(summary = "Modifier une forme existante")
@@ -57,9 +57,9 @@ public class FormController {
             @ApiResponse(responseCode = "400", description = "Forme invalide"),
             @ApiResponse(responseCode = "404", description = "Forme introuvable")
     })
-    @PutMapping("/{index}")
-    public ResponseEntity<Form> updateForme(@PathVariable int index, @RequestBody Form forme) {
-        Form updatedForm = formService.update(index, forme);
+    @PutMapping("/{id}")
+    public ResponseEntity<Form> updateForme(@PathVariable Long id, @RequestBody Form forme) {
+        Form updatedForm = formService.update(id, forme);
         return ResponseEntity.ok(updatedForm);
     }
 
@@ -68,9 +68,9 @@ public class FormController {
             @ApiResponse(responseCode = "204", description = "Forme supprimée avec succès"),
             @ApiResponse(responseCode = "404", description = "Forme introuvable")
     })
-    @DeleteMapping("/{index}")
-    public ResponseEntity<Void> deleteForme(@PathVariable int index) {
-        formService.delete(index);
-        return ResponseEntity.noContent().build();
-    }
+    @DeleteMapping("/{id}")
+public ResponseEntity<Void> deleteForme(@PathVariable Long id) {
+    formService.delete(id);
+    return ResponseEntity.noContent().build();
+}
 }

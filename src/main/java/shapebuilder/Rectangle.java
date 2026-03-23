@@ -1,5 +1,8 @@
 package shapebuilder;
 
+import jakarta.persistence.Entity;
+
+@Entity
 public class Rectangle extends Form {
     private double largeur;
     private double hauteur;

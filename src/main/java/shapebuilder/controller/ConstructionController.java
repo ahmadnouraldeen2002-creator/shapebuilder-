@@ -41,9 +41,9 @@ public class ConstructionController {
             @ApiResponse(responseCode = "400", description = "Forme invalide"),
             @ApiResponse(responseCode = "404", description = "Construction introuvable")
     })
-    @PostMapping("/{index}/formes")
-    public ResponseEntity<String> addFormToConstruction(@PathVariable int index, @RequestBody Form forme) {
-        constructionService.addFormToConstruction(index, forme);
+    @PostMapping("/{id}/formes")
+    public ResponseEntity<String> addFormToConstruction(@PathVariable Long id, @RequestBody Form forme) {
+        constructionService.addFormToConstruction(id, forme);
         return ResponseEntity.status(HttpStatus.CREATED).body("Forme ajoutee a la construction");
     }
     @Operation(summary = "Afficher les formes d'une construction")
@@ -51,8 +51,8 @@ public class ConstructionController {
             @ApiResponse(responseCode = "200", description = "Liste des formes récupérée avec succès"),
             @ApiResponse(responseCode = "404", description = "Construction introuvable")
     })
-    @GetMapping("/{index}/formes")
-    public ResponseEntity<List<Form>> getFormsOfConstruction(@PathVariable int index) {
-        return ResponseEntity.ok(constructionService.getFormsOfConstruction(index));
+    @GetMapping("/{id}/formes")
+    public ResponseEntity<List<Form>> getFormsOfConstruction(@PathVariable Long id) {
+        return ResponseEntity.ok(constructionService.getFormsOfConstruction(id));
     }
 }

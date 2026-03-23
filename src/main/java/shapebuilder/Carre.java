@@ -1,4 +1,7 @@
 package shapebuilder;
+import jakarta.persistence.Entity;
+
+@Entity
 public class Carre extends Form {
     private double cote;
     public Carre() {

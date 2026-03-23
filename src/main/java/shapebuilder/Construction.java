@@ -1,15 +1,37 @@
 package shapebuilder;
 
+import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
+
+@Entity
 public class Construction {
-    private final List<Form> formes = new ArrayList<>();
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @OneToMany(cascade = CascadeType.ALL)
+    private List<Form> formes = new ArrayList<>();
+
+    public Construction() {
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public List<Form> getFormes() {
+        return formes;
+    }
+
     public void ajouterForme(Form forme) {
         if (forme == null) {
             throw new IllegalArgumentException("forme ne peut pas être null");
         }
         formes.add(forme);
     }
+
     public double calculerAireTotale() {
         double total = 0;
         for (Form f : formes) {
@@ -24,8 +46,5 @@ public class Construction {
             total += f.calculerPerimetre();
         }
         return total;
-    }
-    public List<Form> getFormes() {
-        return formes;
     }
 }
