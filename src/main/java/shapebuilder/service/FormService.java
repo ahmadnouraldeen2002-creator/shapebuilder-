@@ -34,10 +34,13 @@ public class FormService {
     }
 
     public Form update(Long id, Form forme) {
-        if (!formRepository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Forme introuvable");
-        }
-        return formRepository.save(forme);
+        return formRepository.findById(id).map(existingForm -> {
+            try {
+                return formRepository.save(forme);
+            } catch (Exception e) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Erreur lors de la mise à jour");
+            }
+        }).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Forme introuvable"));
     }
 
     public void delete(Long id) {
