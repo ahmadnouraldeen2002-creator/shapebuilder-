@@ -5,21 +5,69 @@ Projet simple en Spring Boot pour gerer des formes (`formes`) et des constructio
 ## Prerequis
 - Java 17
 - Maven
-- MySQL
+- Docker
+- Docker Compose
 
-## Base de donnees
-1. Creer une base de donnees nommee `shapebuilder_db`.
-2. Verifier les parametres dans `src/main/resources/application.properties`.
+## Build du projet (JAR)
+Le `Dockerfile` utilise `target/*.jar`, donc il faut builder avant le deploy:
 
-## Lancer le projet
 ```bash
-mvn spring-boot:run
+mvn clean package -DskipTests
 ```
 
-Application: `http://localhost:8080`
+## Lancer en local avec Docker
+```bash
+docker compose up -d --build
+docker compose ps
+docker compose logs -f api
+```
 
-## Swagger
-`http://localhost:8080/swagger-ui/index.html`
+Services exposes:
+- API: `http://localhost:8081`
+- Swagger: `http://localhost:8081/swagger-ui/index.html`
+- phpMyAdmin: `http://localhost:8082`
+- MySQL: `localhost:3307`
+
+## Deploy sur le serveur universite (`10.6.0.3`)
+
+### 1) Sur ta machine locale
+```bash
+cd /home/uha40/Documents/Shapebuilder
+mvn clean package -DskipTests
+scp -r /home/uha40/Documents/Shapebuilder uha40@10.6.0.3:~/
+```
+
+### 2) Sur le serveur
+```bash
+ssh uha40@10.6.0.3
+cd ~/Shapebuilder
+docker compose up -d --build
+docker compose ps
+docker compose logs -f api
+```
+
+### 3) Acces depuis le reseau universite
+- API: `http://10.6.0.3:8081`
+- Swagger: `http://10.6.0.3:8081/swagger-ui/index.html`
+- phpMyAdmin: `http://10.6.0.3:8082`
+
+### 4) Si les ports ne sont pas accessibles
+```bash
+sudo ufw allow 8081/tcp
+sudo ufw allow 8082/tcp
+```
+
+### 5) Redemarrage automatique apres reboot serveur
+```bash
+docker update --restart unless-stopped shapebuilder-api shapebuilder-mysql shapebuilder-phpmyadmin
+```
+
+## Commandes utiles
+```bash
+docker compose restart api
+docker compose down
+docker compose down -v
+```
 
 ## Endpoints principaux
 - `GET /formes`
