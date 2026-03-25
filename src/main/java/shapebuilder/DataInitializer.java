@@ -15,15 +15,17 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        Construction constructionVide = new Construction();
+        if (constructionRepository.count() == 0) {
+            Construction constructionVide = new Construction();
 
-        Construction constructionAvecFormes = new Construction();
-        constructionAvecFormes.ajouterForme(new Rectangle(3, 2));
-        constructionAvecFormes.ajouterForme(new Carre(2));
-        constructionAvecFormes.ajouterForme(new Cercle(1));
-        constructionAvecFormes.ajouterForme(new Triangle(3, 4, 5));
+            Construction constructionAvecFormes = new Construction();
+            constructionAvecFormes.ajouterForme(new Rectangle(3, 2));
+            constructionAvecFormes.ajouterForme(new Carre(2));
+            constructionAvecFormes.ajouterForme(new Cercle(1));
+            constructionAvecFormes.ajouterForme(new Triangle(3, 4, 5));
 
-        constructionRepository.save(constructionVide);
-        constructionRepository.save(constructionAvecFormes);
+            constructionRepository.save(constructionVide);
+            constructionRepository.save(constructionAvecFormes);
+        }
     }
 }
