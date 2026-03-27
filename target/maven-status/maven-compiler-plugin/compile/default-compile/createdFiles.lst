@@ -10,6 +10,8 @@ shapebuilder/repository/FormRepository.class
 shapebuilder/service/ConstructionService.class
 shapebuilder/Form.class
 shapebuilder/repository/ConstructionRepository.class
+shapebuilder/config/CorsConfig.class
 shapebuilder/service/FormService.class
 shapebuilder/Rectangle.class
+shapebuilder/config/CorsConfig$1.class
 shapebuilder/Construction.class

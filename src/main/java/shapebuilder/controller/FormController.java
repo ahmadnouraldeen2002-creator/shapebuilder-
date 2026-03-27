@@ -8,9 +8,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import shapebuilder.Form;
 import shapebuilder.service.FormService;
-
+import org.springframework.web.bind.annotation.CrossOrigin;
 import java.util.List;
-
+@CrossOrigin(origins = "http://localhost:5173")
 @RestController
 @RequestMapping("/formes")
 public class FormController {

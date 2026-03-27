@@ -9,7 +9,8 @@ import shapebuilder.Construction;
 import shapebuilder.Form;
 import shapebuilder.service.ConstructionService;
 import java.util.List;
-
+import org.springframework.web.bind.annotation.CrossOrigin;
+@CrossOrigin(origins = "http://localhost:5173")
 @RestController
 @RequestMapping("/constructions")
 public class ConstructionController {
@@ -54,5 +55,18 @@ public class ConstructionController {
     @GetMapping("/{id}/formes")
     public ResponseEntity<List<Form>> getFormsOfConstruction(@PathVariable Long id) {
         return ResponseEntity.ok(constructionService.getFormsOfConstruction(id));
+    }
+    @Operation(summary = "Supprimer une forme d'une construction")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Forme supprimée avec succès"),
+            @ApiResponse(responseCode = "404", description = "Construction ou forme introuvable")
+    })
+    @DeleteMapping("/{constructionId}/formes/{formeId}")
+    public ResponseEntity<Void> deleteFormFromConstruction(
+            @PathVariable Long constructionId,
+            @PathVariable Long formeId
+    ) {
+        constructionService.deleteFormFromConstruction(constructionId, formeId);
+        return ResponseEntity.noContent().build();
     }
 }

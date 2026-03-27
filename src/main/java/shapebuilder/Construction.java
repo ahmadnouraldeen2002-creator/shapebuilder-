@@ -31,6 +31,10 @@ public class Construction {
         }
         formes.add(forme);
     }
+    /* Supprime une forme de la construction */
+    public void supprimerForme(Long formeId) {
+        formes.removeIf(forme -> forme.getId().equals(formeId));
+    }
 
     public double calculerAireTotale() {
         double total = 0;

@@ -6,6 +6,7 @@ import org.springframework.web.server.ResponseStatusException;
 import shapebuilder.Construction;
 import shapebuilder.Form;
 import shapebuilder.repository.ConstructionRepository;
+import shapebuilder.repository.FormRepository;
 
 import java.util.List;
 
@@ -13,9 +14,11 @@ import java.util.List;
 public class ConstructionService {
 
     private final ConstructionRepository constructionRepository;
+    private final FormRepository formRepository;
 
-    public ConstructionService(ConstructionRepository constructionRepository) {
+    public ConstructionService(ConstructionRepository constructionRepository, FormRepository formRepository) {
         this.constructionRepository = constructionRepository;
+        this.formRepository = formRepository;
     }
 
     public List<Construction> getAll() {
@@ -51,5 +54,19 @@ public class ConstructionService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Construction introuvable"));
 
         return construction.getFormes();
+    }
+
+    /* Supprime une forme d'une construction puis de la base */
+    public void deleteFormFromConstruction(Long constructionId, Long formeId) {
+        Construction construction = constructionRepository.findById(constructionId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Construction introuvable"));
+
+        if (!formRepository.existsById(formeId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Forme introuvable");
+        }
+
+        construction.supprimerForme(formeId);
+        constructionRepository.save(construction);
+        formRepository.deleteById(formeId);
     }
 }
