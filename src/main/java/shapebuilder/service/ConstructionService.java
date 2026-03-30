@@ -55,7 +55,14 @@ public class ConstructionService {
 
         return construction.getFormes();
     }
+    /* Supprime une construction existante */
+    public void deleteConstruction(Long id) {
+        if (!constructionRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Construction introuvable");
+        }
 
+        constructionRepository.deleteById(id);
+    }
     /* Supprime une forme d'une construction puis de la base */
     public void deleteFormFromConstruction(Long constructionId, Long formeId) {
         Construction construction = constructionRepository.findById(constructionId)

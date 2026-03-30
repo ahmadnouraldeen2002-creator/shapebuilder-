@@ -4,6 +4,8 @@ import {
   addFormeToConstruction,
   getConstructionFormes,
   deleteFormeFromConstruction,
+  updateForme,
+  savePartie,
 } from "../api/api";
 import FormeForm from "../components/FormeForm";
 import { difficultyLevels, models } from "../data/models";
@@ -86,6 +88,9 @@ function ConstructionDetailPage() {
   const [selectedModel, setSelectedModel] = useState("maison");
   const [verificationResult, setVerificationResult] = useState(null);
   const [score, setScore] = useState(0);
+  const [finalResult, setFinalResult] = useState(null);
+  const [editingFormeId, setEditingFormeId] = useState(null);
+  const [editValues, setEditValues] = useState({});
 
   const chargerFormes = async () => {
     try {
@@ -103,8 +108,9 @@ function ConstructionDetailPage() {
     try {
       await addFormeToConstruction(id, payload);
       await chargerFormes();
-      setVerificationResult(null);
-      setScore((prev) => prev + 1);
+     setVerificationResult(null);
+     setFinalResult(null);
+     setScore((prev) => prev + 1);
     } catch (e) {
       setError("Erreur lors de l'ajout de la forme.");
       console.error(e);
@@ -116,14 +122,89 @@ function ConstructionDetailPage() {
     try {
       await deleteFormeFromConstruction(id, formeId);
       await chargerFormes();
-      setError("");
-      setVerificationResult(null);
-      setScore((prev) => (prev > 0 ? prev - 1 : 0));
+     setError("");
+     setVerificationResult(null);
+     setFinalResult(null);
+     setScore((prev) => (prev > 0 ? prev - 1 : 0));
     } catch (e) {
       setError("Erreur lors de la suppression de la forme.");
       console.error(e);
     }
   };
+/* Active le mode édition pour une forme */
+const commencerModification = (forme) => {
+  setEditingFormeId(forme.id);
+
+  setEditValues({
+    largeur: forme.largeur || "",
+    hauteur: forme.hauteur || "",
+    cote: forme.cote || "",
+    rayon: forme.rayon || "",
+    coteA: forme.coteA || "",
+    coteB: forme.coteB || "",
+    coteC: forme.coteC || "",
+  });
+};
+
+/* Met à jour les valeurs du formulaire de modification */
+const changerValeurModification = (event) => {
+  const { name, value } = event.target;
+
+  setEditValues((prev) => ({
+    ...prev,
+    [name]: value,
+  }));
+};
+
+/* Enregistre les modifications d'une forme */
+const enregistrerModification = async (forme) => {
+  try {
+    let payload = null;
+
+    if (forme.type === "rectangle") {
+      payload = {
+        type: "rectangle",
+        largeur: Number(editValues.largeur),
+        hauteur: Number(editValues.hauteur),
+      };
+    }
+
+    if (forme.type === "carre") {
+      payload = {
+        type: "carre",
+        cote: Number(editValues.cote),
+      };
+    }
+
+    if (forme.type === "cercle") {
+      payload = {
+        type: "cercle",
+        rayon: Number(editValues.rayon),
+      };
+    }
+
+    if (forme.type === "triangle") {
+      payload = {
+        type: "triangle",
+        coteA: Number(editValues.coteA),
+        coteB: Number(editValues.coteB),
+        coteC: Number(editValues.coteC),
+      };
+    }
+
+    await updateForme(forme.id, payload);
+    await chargerFormes();
+
+    setEditingFormeId(null);
+    setEditValues({});
+    setVerificationResult(null);
+    setFinalResult(null);
+    setError("");
+  } catch (e) {
+    setError("Erreur lors de la modification de la forme.");
+    console.error(e);
+  }
+};
 
   /* Compte les formes présentes dans la construction */
   const compterFormes = () => {
@@ -163,21 +244,52 @@ function ConstructionDetailPage() {
         enTrop.push(`${type} : ${actuel - attendu}`);
       }
     });
-
     const succes = manquantes.length === 0 && enTrop.length === 0;
 
    /* Ajoute un bonus de 5 points si la construction est correcte */
    if (succes) {
      setScore((prev) => prev + 5);
    }
-    setVerificationResult({
-      succes,
-      manquantes,
-      enTrop,
-      modele: modele.nom,
-    });
-  };
+   setVerificationResult({
+     succes,
+     manquantes,
+     enTrop,
+     modele: modele.nom,
+   });
 
+   setFinalResult({
+     gagne: succes,
+     modele: modele.nom,
+     niveau: difficultyLevels[difficulty].nom,
+     scoreFinal: succes ? score + 5 : score,
+     nombreFormes: formes.length,
+   });
+  };
+  /* Sauvegarde le résultat final de la partie */
+    /* Sauvegarde le résultat final de la partie dans la base de données */
+    const terminerPartie = async () => {
+      if (!finalResult) {
+        return;
+      }
+
+      try {
+        const partie = {
+          datePartie: new Date().toLocaleString(),
+          modele: finalResult.modele,
+          niveau: finalResult.niveau,
+          scoreFinal: finalResult.scoreFinal,
+          gagne: finalResult.gagne,
+          nombreFormes: finalResult.nombreFormes,
+          constructionId: Number(id),
+        };
+
+        await savePartie(partie);
+        alert("Partie sauvegardée dans la base de données.");
+      } catch (e) {
+        setError("Erreur lors de la sauvegarde de la partie.");
+        console.error(e);
+      }
+    };
   useEffect(() => {
     chargerFormes();
   }, [id]);
@@ -237,13 +349,114 @@ const allowedShapes = difficultyLevels[difficulty].formesAutorisees;
 
                   <p><strong>Aire :</strong> {calculerAire(forme).toFixed(2)}</p>
                   <p><strong>Périmètre :</strong> {calculerPerimetre(forme).toFixed(2)}</p>
-
+                  <button
+                    className="button secondary"
+                    onClick={() => commencerModification(forme)}
+                  >
+                    Modifier
+                  </button>
                   <button
                     className="button danger"
                     onClick={() => supprimerForme(forme.id)}
                   >
                     Supprimer
                   </button>
+                  {editingFormeId === forme.id && (
+                            <div className="edit-box">
+                              <h4>Modification</h4>
+
+                              {forme.type === "rectangle" && (
+                                <>
+                                  <label>Largeur</label>
+                                  <input
+                                    type="number"
+                                    name="largeur"
+                                    value={editValues.largeur}
+                                    onChange={changerValeurModification}
+                                  />
+
+                                  <label>Hauteur</label>
+                                  <input
+                                    type="number"
+                                    name="hauteur"
+                                    value={editValues.hauteur}
+                                    onChange={changerValeurModification}
+                                  />
+                                </>
+                              )}
+
+                              {forme.type === "carre" && (
+                                <>
+                                  <label>Côté</label>
+                                  <input
+                                    type="number"
+                                    name="cote"
+                                    value={editValues.cote}
+                                    onChange={changerValeurModification}
+                                  />
+                                </>
+                              )}
+
+                              {forme.type === "cercle" && (
+                                <>
+                                  <label>Rayon</label>
+                                  <input
+                                    type="number"
+                                    name="rayon"
+                                    value={editValues.rayon}
+                                    onChange={changerValeurModification}
+                                  />
+                                </>
+                              )}
+
+                              {forme.type === "triangle" && (
+                                <>
+                                  <label>Côté A</label>
+                                  <input
+                                    type="number"
+                                    name="coteA"
+                                    value={editValues.coteA}
+                                    onChange={changerValeurModification}
+                                  />
+
+                                  <label>Côté B</label>
+                                  <input
+                                    type="number"
+                                    name="coteB"
+                                    value={editValues.coteB}
+                                    onChange={changerValeurModification}
+                                  />
+
+                                  <label>Côté C</label>
+                                  <input
+                                    type="number"
+                                    name="coteC"
+                                    value={editValues.coteC}
+                                    onChange={changerValeurModification}
+                                  />
+                                </>
+                              )}
+
+                              <div className="edit-actions">
+                                <button
+                                  className="button"
+                                  onClick={() => enregistrerModification(forme)}
+                                >
+                                  Enregistrer
+                                </button>
+
+                                <button
+                                  className="button secondary"
+                                  onClick={() => {
+                                    setEditingFormeId(null);
+                                    setEditValues({});
+                                  }}
+                                >
+                                  Annuler
+                                </button>
+                              </div>
+                            </div>
+                          )}
                 </div>
               ))}
             </div>
@@ -258,13 +471,14 @@ const allowedShapes = difficultyLevels[difficulty].formesAutorisees;
       <label>Niveau</label>
       <select
         value={difficulty}
-        onChange={(e) => {
-          const newDifficulty = e.target.value;
-          setDifficulty(newDifficulty);
-          setSelectedModel(difficultyLevels[newDifficulty].modelesDisponibles[0]);
-          setVerificationResult(null);
-          setScore(0);
-        }}
+       onChange={(e) => {
+         const newDifficulty = e.target.value;
+         setDifficulty(newDifficulty);
+         setSelectedModel(difficultyLevels[newDifficulty].modelesDisponibles[0]);
+         setVerificationResult(null);
+         setFinalResult(null);
+         setScore(0);
+       }}
       >
         <option value="facile">Facile</option>
         <option value="difficile">Difficile</option>
@@ -279,11 +493,12 @@ const allowedShapes = difficultyLevels[difficulty].formesAutorisees;
         <label>Modèle à construire</label>
         <select
           value={selectedModel}
-          onChange={(e) => {
-            setSelectedModel(e.target.value);
-            setVerificationResult(null);
-            setScore(0);
-          }}
+        onChange={(e) => {
+          setSelectedModel(e.target.value);
+          setVerificationResult(null);
+          setFinalResult(null);
+          setScore(0);
+        }}
         >
           {availableModels.map((modelKey) => (
             <option key={modelKey} value={modelKey}>
@@ -313,10 +528,10 @@ const allowedShapes = difficultyLevels[difficulty].formesAutorisees;
             <p><strong>Modèle :</strong> {verificationResult.modele}</p>
 
             {verificationResult.succes ? (
-              <p>Construction correcte ✅</p>
+              <p>Construction correcte </p>
             ) : (
               <>
-                <p>Construction incorrecte ❌</p>
+                <p>Construction incorrecte </p>
 
                 {verificationResult.manquantes.length > 0 && (
                   <div>
@@ -349,6 +564,23 @@ const allowedShapes = difficultyLevels[difficulty].formesAutorisees;
        <h2>Score</h2>
        <p><strong>{score} points</strong></p>
      </div>
+     {finalResult && (
+       <div className={`card final-card ${finalResult.gagne ? "final-success" : "final-fail"}`}>
+         <h2>Résultat final</h2>
+         <p><strong>Modèle choisi :</strong> {finalResult.modele}</p>
+         <p><strong>Niveau :</strong> {finalResult.niveau}</p>
+         <p><strong>Nombre de formes utilisées :</strong> {finalResult.nombreFormes}</p>
+         <p><strong>Score final :</strong> {finalResult.scoreFinal} points</p>
+         {finalResult.gagne ? (
+           <p><strong>Bravo ! Vous avez réussi la construction.</strong></p>
+         ) : (
+           <p><strong>La construction n'est pas encore correcte.</strong></p>
+         )}
+     <button className="button" onClick={terminerPartie}>
+       Terminer la partie
+     </button>
+       </div>
+     )}
 
       <div className="card">
         <h2>Résumé de la construction</h2>

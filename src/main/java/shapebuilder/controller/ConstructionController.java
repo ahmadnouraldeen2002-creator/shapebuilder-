@@ -69,4 +69,15 @@ public class ConstructionController {
         constructionService.deleteFormFromConstruction(constructionId, formeId);
         return ResponseEntity.noContent().build();
     }
+
+    @Operation(summary = "Supprimer une construction")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Construction supprimée avec succès"),
+            @ApiResponse(responseCode = "404", description = "Construction introuvable")
+    })
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteConstruction(@PathVariable Long id) {
+        constructionService.deleteConstruction(id);
+        return ResponseEntity.noContent().build();
+    }
 }
