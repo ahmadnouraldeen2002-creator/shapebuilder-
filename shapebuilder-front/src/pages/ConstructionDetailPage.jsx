@@ -78,6 +78,152 @@ const getNomForme = (forme) => {
   return "Forme";
 };
 
+const shapePalette = {
+  rectangle: {
+    solid: "#2563eb",
+    ghostBg: "rgba(37, 99, 235, 0.20)",
+    ghostBorder: "rgba(37, 99, 235, 0.65)",
+  },
+  carre: {
+    solid: "#f59e0b",
+    ghostBg: "rgba(245, 158, 11, 0.20)",
+    ghostBorder: "rgba(245, 158, 11, 0.65)",
+  },
+  cercle: {
+    solid: "#06b6d4",
+    ghostBg: "rgba(6, 182, 212, 0.20)",
+    ghostBorder: "rgba(6, 182, 212, 0.65)",
+  },
+  triangle: {
+    solid: "#ef4444",
+    ghostBg: "rgba(239, 68, 68, 0.20)",
+    ghostBorder: "rgba(239, 68, 68, 0.65)",
+  },
+};
+
+const construirePiecesComposition = (formes, layout) => {
+  const formesParType = {};
+  const formesTriees = [...formes].sort((a, b) => (a.id || 0) - (b.id || 0));
+
+  formesTriees.forEach((forme) => {
+    if (!formesParType[forme.type]) {
+      formesParType[forme.type] = [];
+    }
+
+    formesParType[forme.type].push(forme);
+  });
+
+  const compteUtilisation = {};
+
+  return layout.map((piece) => {
+    const indexCourant = compteUtilisation[piece.type] || 0;
+    const formeAssociee = formesParType[piece.type]?.[indexCourant] || null;
+
+    compteUtilisation[piece.type] = indexCourant + 1;
+
+    return {
+      ...piece,
+      forme: formeAssociee,
+    };
+  });
+};
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+const toPositiveNumber = (value, fallback) => {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric) || numeric <= 0) {
+    return fallback;
+  }
+
+  return numeric;
+};
+
+const getDimensionsResume = (forme) => {
+  if (!forme) {
+    return "taille standard";
+  }
+
+  if (forme.type === "rectangle") {
+    return `${forme.largeur} x ${forme.hauteur}`;
+  }
+
+  if (forme.type === "carre") {
+    return `côté ${forme.cote}`;
+  }
+
+  if (forme.type === "cercle") {
+    return `rayon ${forme.rayon}`;
+  }
+
+  if (forme.type === "triangle") {
+    return `${forme.coteA}/${forme.coteB}/${forme.coteC}`;
+  }
+
+  return "taille standard";
+};
+
+const calculerCadreVisuel = (piece) => {
+  if (!piece.forme) {
+    return {
+      x: piece.x,
+      y: piece.y,
+      w: piece.w,
+      h: piece.h,
+      dimensionsLabel: "taille standard",
+    };
+  }
+
+  let scaleX = 1;
+  let scaleY = 1;
+
+  if (piece.forme.type === "rectangle") {
+    const largeur = toPositiveNumber(piece.forme.largeur, 10);
+    const hauteur = toPositiveNumber(piece.forme.hauteur, 8);
+    scaleX = largeur / 10;
+    scaleY = hauteur / 8;
+  }
+
+  if (piece.forme.type === "carre") {
+    const cote = toPositiveNumber(piece.forme.cote, 8);
+    scaleX = cote / 8;
+    scaleY = cote / 8;
+  }
+
+  if (piece.forme.type === "cercle") {
+    const rayon = toPositiveNumber(piece.forme.rayon, 5);
+    const scale = rayon / 5;
+    scaleX = scale;
+    scaleY = scale;
+  }
+
+  if (piece.forme.type === "triangle") {
+    const coteA = toPositiveNumber(piece.forme.coteA, 8);
+    const coteB = toPositiveNumber(piece.forme.coteB, 8);
+    const coteC = toPositiveNumber(piece.forme.coteC, 8);
+    const moyenne = (coteA + coteB + coteC) / 3;
+    const scale = moyenne / 8;
+    scaleX = scale;
+    scaleY = scale;
+  }
+
+  scaleX = clamp(scaleX, 0.55, 2.2);
+  scaleY = clamp(scaleY, 0.55, 2.2);
+
+  const w = piece.w * scaleX;
+  const h = piece.h * scaleY;
+  const centreX = piece.x + piece.w / 2;
+  const centreY = piece.y + piece.h / 2;
+
+  return {
+    x: centreX - w / 2,
+    y: centreY - h / 2,
+    w,
+    h,
+    dimensionsLabel: getDimensionsResume(piece.forme),
+  };
+};
+
 /* Détail d'une construction */
 function ConstructionDetailPage() {
   const { id } = useParams();
@@ -295,6 +441,9 @@ const enregistrerModification = async (forme) => {
   }, [id]);
 const availableModels = difficultyLevels[difficulty].modelesDisponibles;
 const allowedShapes = difficultyLevels[difficulty].formesAutorisees;
+const selectedModelDefinition = models[selectedModel] || models.maison;
+const compositionPieces = construirePiecesComposition(formes, selectedModelDefinition.layout || []);
+const piecesPlacees = compositionPieces.filter((piece) => piece.forme).length;
 
   const aireTotale = formes.reduce((total, forme) => total + calculerAire(forme), 0);
   const perimetreTotal = formes.reduce((total, forme) => total + calculerPerimetre(forme), 0);
@@ -510,7 +659,7 @@ const allowedShapes = difficultyLevels[difficulty].formesAutorisees;
         <div className="model-info">
           <p><strong>Formes attendues :</strong></p>
           <ul>
-            {Object.entries(models[selectedModel].formes).map(([type, quantite]) => (
+            {Object.entries(selectedModelDefinition.formes).map(([type, quantite]) => (
               <li key={type}>
                 {type} : {quantite}
               </li>
@@ -558,6 +707,55 @@ const allowedShapes = difficultyLevels[difficulty].formesAutorisees;
             )}
           </div>
         )}
+      </div>
+
+      <div className="card composition-card">
+        <div className="composition-header">
+          <h2>Assemblage visuel du modèle</h2>
+          <p>
+            {piecesPlacees}/{compositionPieces.length} pièces placées
+          </p>
+        </div>
+
+        <div
+          className="composition-canvas"
+          role="img"
+          aria-label={`Aperçu visuel du modèle ${selectedModelDefinition.nom}`}
+        >
+          {compositionPieces.map((piece) => {
+            const palette = shapePalette[piece.type] || shapePalette.rectangle;
+            const cadre = calculerCadreVisuel(piece);
+            return (
+              <div
+                key={piece.id}
+                className={`composition-piece ${piece.type} ${piece.forme ? "placed" : "missing"}`}
+                style={{
+                  "--x": `${cadre.x}%`,
+                  "--y": `${cadre.y}%`,
+                  "--w": `${cadre.w}%`,
+                  "--h": `${cadre.h}%`,
+                  "--z": String((piece.z || 1) + 1),
+                  "--rotate": `${piece.rotate || 0}deg`,
+                  "--piece-color": palette.solid,
+                  "--piece-ghost-bg": palette.ghostBg,
+                  "--piece-ghost-border": palette.ghostBorder,
+                }}
+                title={`${getNomForme({ type: piece.type })} ${
+                  piece.forme ? `placée (${cadre.dimensionsLabel})` : "manquante (taille standard)"
+                }`}
+              >
+                {!piece.forme && <span className="piece-hint">?</span>}
+              </div>
+            );
+          })}
+        </div>
+
+        <p className="composition-help">
+          Ajoutez les formes du modèle pour voir le dessin se compléter pièce par pièce.
+        </p>
+        <p className="composition-help secondary">
+          Taille de référence (1x): rectangle 10x8, carré 8, cercle rayon 5, triangle côté moyen 8.
+        </p>
       </div>
 
      <div className="card">

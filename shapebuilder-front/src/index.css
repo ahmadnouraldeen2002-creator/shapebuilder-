@@ -276,3 +276,118 @@ select {
   gap: 10px;
   margin-top: 10px;
 }
+
+.composition-card {
+  margin-bottom: 20px;
+}
+
+.composition-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.composition-header p {
+  margin: 0;
+  color: #1d4ed8;
+  font-weight: 700;
+}
+
+.composition-canvas {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  aspect-ratio: 16 / 10;
+  margin: 0 auto;
+  border-radius: 14px;
+  border: 1px solid #cbd5e1;
+  overflow: hidden;
+  background: radial-gradient(circle at 30% 18%, #ffffff 0%, #f8fafc 45%, #e2e8f0 100%);
+}
+
+.composition-canvas::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0,
+      transparent 23px,
+      rgba(148, 163, 184, 0.15) 24px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 23px,
+      rgba(148, 163, 184, 0.15) 24px
+    );
+  z-index: 1;
+}
+
+.composition-piece {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  z-index: var(--z);
+  transform: rotate(var(--rotate));
+  transform-origin: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: all 0.22s ease;
+}
+
+.composition-piece.rectangle,
+.composition-piece.carre {
+  border-radius: 10px;
+}
+
+.composition-piece.cercle {
+  border-radius: 999px;
+}
+
+.composition-piece.triangle {
+  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+}
+
+.composition-piece.placed {
+  background: var(--piece-color);
+  border: 2px solid rgba(15, 23, 42, 0.25);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.2);
+}
+
+.composition-piece.missing {
+  background: var(--piece-ghost-bg);
+  border: 2px dashed var(--piece-ghost-border);
+}
+
+.piece-hint {
+  font-size: 20px;
+  font-weight: 700;
+  color: #334155;
+  line-height: 1;
+}
+
+.composition-help {
+  margin: 12px 0 0;
+  text-align: center;
+  color: #475569;
+}
+
+.composition-help.secondary {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+@media (max-width: 700px) {
+  .composition-header {
+    flex-direction: column;
+  }
+}
