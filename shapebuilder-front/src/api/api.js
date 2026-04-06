@@ -12,8 +12,9 @@ export const getConstructions = async () => {
   return response.data;
 };
 
-export const createConstruction = async () => {
+export const createConstruction = async (nom) => {
   const response = await api.post("/constructions", {
+    nom,
     formes: [],
   });
   return response.data;

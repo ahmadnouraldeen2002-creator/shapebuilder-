@@ -279,6 +279,8 @@ select {
 
 .composition-card {
   margin-bottom: 20px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  border: 1px solid #dbeafe;
 }
 
 .composition-header {
@@ -295,6 +297,152 @@ select {
   font-weight: 700;
 }
 
+.composition-workspace {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.shape-tray {
+  background: #f8fafc;
+  border: 1px solid #dbe4ef;
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.shape-tray h3 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+.tray-empty {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.tray-section-title {
+  margin: 14px 0 10px;
+  font-size: 15px;
+}
+
+.tray-list {
+  display: grid;
+  gap: 10px;
+}
+
+.tray-item {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  border-radius: 10px;
+  text-align: left;
+  padding: 10px;
+  display: grid;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.tray-item:hover {
+  border-color: #94a3b8;
+  transform: translateY(-1px);
+}
+
+.tray-item.selected {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+}
+
+.tray-chip {
+  display: inline-block;
+  width: fit-content;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tray-chip.rectangle {
+  background: rgba(37, 99, 235, 0.18);
+  color: #1e40af;
+}
+
+.tray-chip.carre {
+  background: rgba(245, 158, 11, 0.22);
+  color: #92400e;
+}
+
+.tray-chip.cercle {
+  background: rgba(6, 182, 212, 0.22);
+  color: #155e75;
+}
+
+.tray-chip.triangle {
+  background: rgba(239, 68, 68, 0.2);
+  color: #991b1b;
+}
+
+.tray-meta {
+  font-size: 12px;
+  color: #475569;
+}
+
+.tray-visual-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tray-shape-preview {
+  width: var(--preview-w);
+  height: var(--preview-h);
+  background: var(--preview-color);
+  border: 2px solid var(--preview-border);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
+  display: inline-block;
+  flex: 0 0 auto;
+}
+
+.tray-shape-preview.rectangle,
+.tray-shape-preview.carre {
+  border-radius: 6px;
+}
+
+.tray-shape-preview.cercle {
+  border-radius: 999px;
+}
+
+.tray-shape-preview.triangle {
+  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+  border: none;
+}
+
+.placed-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tray-remove {
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+  border-radius: 7px;
+  font-size: 12px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.tray-remove:hover {
+  background: #fee2e2;
+}
+
+.composition-canvas-wrapper {
+  width: 100%;
+}
+
 .composition-canvas {
   position: relative;
   width: 100%;
@@ -305,6 +453,7 @@ select {
   border: 1px solid #cbd5e1;
   overflow: hidden;
   background: radial-gradient(circle at 30% 18%, #ffffff 0%, #f8fafc 45%, #e2e8f0 100%);
+  cursor: crosshair;
 }
 
 .composition-canvas::before {
@@ -339,7 +488,11 @@ select {
   display: flex;
   align-items: center;
   justify-content: center;
-  pointer-events: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
   transition: all 0.22s ease;
 }
 
@@ -362,9 +515,25 @@ select {
   box-shadow: 0 6px 14px rgba(15, 23, 42, 0.2);
 }
 
+.composition-piece.draggable-shape {
+  cursor: grab;
+}
+
+.composition-piece.draggable-shape:active {
+  cursor: grabbing;
+}
+
 .composition-piece.missing {
   background: var(--piece-ghost-bg);
   border: 2px dashed var(--piece-ghost-border);
+}
+
+.composition-piece.targetable {
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.35);
+}
+
+.composition-piece.removable:hover {
+  filter: brightness(0.95);
 }
 
 .piece-hint {
@@ -372,6 +541,13 @@ select {
   font-weight: 700;
   color: #334155;
   line-height: 1;
+}
+
+.drag-hint {
+  opacity: 0.45;
+  color: #0f172a;
+  font-size: 14px;
+  pointer-events: none;
 }
 
 .composition-help {
@@ -389,5 +565,9 @@ select {
 @media (max-width: 700px) {
   .composition-header {
     flex-direction: column;
+  }
+
+  .composition-workspace {
+    grid-template-columns: 1fr;
   }
 }

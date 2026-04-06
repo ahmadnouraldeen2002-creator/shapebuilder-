@@ -9,6 +9,12 @@ export default defineConfig({
       "/api": {
         target: "http://localhost:8080",
         changeOrigin: true,
+        configure: (proxy) => {
+          proxy.on("proxyReq", (proxyReq) => {
+            // Avoid backend CORS rejection when frontend runs on a non-default port.
+            proxyReq.removeHeader("origin");
+          });
+        },
         rewrite: (path) => path.replace(/^\/api/, ""),
       },
     },
