@@ -29,6 +29,12 @@ public class ConstructionService {
         if (construction == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Construction invalide");
         }
+
+        String nom = construction.getNom();
+        if (nom == null || nom.trim().isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nom de construction requis");
+        }
+        construction.setNom(nom.trim());
         return constructionRepository.save(construction);
     }
 

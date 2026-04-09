@@ -20,6 +20,7 @@ public class Partie {
     private boolean gagne;
     private int nombreFormes;
     private Long constructionId;
+    private String constructionNom;
 
     public Partie() {
     }
@@ -82,5 +83,13 @@ public class Partie {
 
     public void setConstructionId(Long constructionId) {
         this.constructionId = constructionId;
+    }
+
+    public String getConstructionNom() {
+        return constructionNom;
+    }
+
+    public void setConstructionNom(String constructionNom) {
+        this.constructionNom = constructionNom;
     }
 }

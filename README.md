@@ -10,20 +10,18 @@ Application composee de:
 - `shapebuilder-front/`: frontend React
 
 ## Prerequis
-- Java 17
-- Maven
-- Docker
-- Docker Compose
-- Node.js 20+ et npm
+- Java 17 + Maven (sur la machine qui build le jar)
+- Docker + Docker Compose
+- Node.js 20+ + npm
 
-## Backend en local (mode dev Java)
+## Local (dev rapide)
+Backend:
 ```bash
 mvn spring-boot:run
 ```
-Backend: `http://localhost:8080`
 Swagger: `http://localhost:8080/swagger-ui/index.html`
 
-## Frontend en local
+Frontend:
 ```bash
 cd shapebuilder-front
 npm install
@@ -31,106 +29,94 @@ npm run dev
 ```
 Frontend: `http://localhost:5173`
 
-Note proxy frontend:
-- Le frontend appelle `/api`.
-- Dans `shapebuilder-front/vite.config.js`, le proxy est configure vers `http://localhost:8080`.
-- Si ton backend tourne sur un autre port (ex: Docker sur `8081`), adapte `target`.
+## Deploy universite (workflow valide)
+Serveur cible: `uha40@10.6.251.26`
 
-## Backend avec Docker (local ou serveur)
-Le `Dockerfile` utilise `target/*.jar`, donc il faut builder avant `docker compose up`.
+Ports utilises:
+- Frontend Vite: `15174`
+- API Spring Boot (Docker): `18090`
+- MySQL (host): `13307`
+- phpMyAdmin: `8082`
 
+### 1) Sur ta machine locale: build + upload
 ```bash
+cd /home/uha40/Documents/Shapebuilder
 mvn clean package -DskipTests
-docker compose up -d --build
-docker compose ps
-docker compose logs -f api
-```
 
-Services exposes:
-- API: `http://localhost:8081`
-- Swagger: `http://localhost:8081/swagger-ui/index.html`
-- phpMyAdmin: `http://localhost:8082`
-- MySQL: `localhost:3307`
-
-## Deploy complet sur serveur universite (`10.6.0.3`)
-
-### 1) Sur ta machine locale (pack + upload)
-Depuis `/home/uha40/Documents`:
-
-```bash
 cd /home/uha40/Documents
 tar czf shapebuilder-deploy.tar.gz \
   --exclude='Shapebuilder/.git' \
   --exclude='Shapebuilder/.idea' \
   --exclude='Shapebuilder/shapebuilder-front/node_modules' \
   Shapebuilder
-scp shapebuilder-deploy.tar.gz uha40@10.6.0.3:~/
+
+scp shapebuilder-deploy.tar.gz uha40@10.6.251.26:~/
 ```
 
-### 2) Sur le serveur (backend + DB)
+### 2) Sur le serveur: extraction
 ```bash
-ssh uha40@10.6.0.3
+ssh uha40@10.6.251.26
 mkdir -p ~/Shapebuilder
 cd ~/Shapebuilder
 tar xzf ~/shapebuilder-deploy.tar.gz --strip-components=1
-mvn clean package -DskipTests
-docker compose up -d --build
-docker compose ps
-docker compose logs -f api
 ```
 
-### 3) Sur le serveur (frontend)
+### 3) Sur le serveur: adapter ports + proxy
+```bash
+cd ~/Shapebuilder
+sed -i 's/"3307:3306"/"13307:3306"/' docker-compose.yml
+sed -i 's/"8081:8080"/"18090:8080"/' docker-compose.yml
+sed -i 's#target: "http://localhost:8080"#target: "http://127.0.0.1:18090"#' shapebuilder-front/vite.config.js
+```
+
+### 4) Lancer backend + base
+```bash
+cd ~/Shapebuilder
+docker compose down
+docker compose up -d --build
+docker compose ps
+curl -i http://127.0.0.1:18090/constructions
+```
+
+### 5) Lancer frontend
 ```bash
 cd ~/Shapebuilder/shapebuilder-front
 npm ci
+pkill -u "$USER" -f "vite.*15174" || true
+nohup npm run dev -- --host 0.0.0.0 --port 15174 > ~/shapebuilder-front.log 2>&1 &
+tail -n 30 ~/shapebuilder-front.log
+curl -i http://127.0.0.1:15174/api/constructions
 ```
 
-Si le backend tourne en Docker sur `8081`, change le proxy frontend:
+### 6) Liens d acces
+- Frontend: `http://10.6.251.26:15174`
+- API: `http://10.6.251.26:18090`
+- Swagger: `http://10.6.251.26:18090/swagger-ui/index.html`
+- phpMyAdmin: `http://10.6.251.26:8082`
+
+phpMyAdmin:
+- user: `root`
+- password: `root`
+- database: `shapebuilder_db`
+
+## Commandes utiles (serveur)
+Revoir les logs API:
 ```bash
-sed -i 's#target: "http://localhost:8080"#target: "http://localhost:8081"#' vite.config.js
+cd ~/Shapebuilder
+docker compose logs -f api
 ```
 
-Lancer le frontend en arriere-plan:
+Relancer backend:
 ```bash
-nohup npm run dev -- --host 0.0.0.0 --port 5173 > ~/shapebuilder-front.log 2>&1 &
-```
-Verifier les logs:
-```bash
-tail -f ~/shapebuilder-front.log
-```
-
-Si Node.js n'est pas installe sur le serveur:
-```bash
-sudo apt update
-sudo apt install -y nodejs npm
-```
-
-## Acces depuis reseau universite
-- Frontend: `http://10.6.0.3:5173`
-- API: `http://10.6.0.3:8081`
-- Swagger: `http://10.6.0.3:8081/swagger-ui/index.html`
-- phpMyAdmin: `http://10.6.0.3:8082`
-
-## Ouvrir les ports (si necessaire)
-```bash
-sudo ufw allow 5173/tcp
-sudo ufw allow 8081/tcp
-sudo ufw allow 8082/tcp
-```
-
-## Redemarrage apres reboot serveur
-Containers Docker auto-restart:
-```bash
-docker update --restart unless-stopped shapebuilder-api shapebuilder-mysql shapebuilder-phpmyadmin
-```
-
-Le frontend lance avec `nohup` doit etre relance manuellement apres reboot.
-
-## Commandes utiles
-```bash
+cd ~/Shapebuilder
 docker compose restart api
-docker compose down
-docker compose down -v
+```
+
+Relancer frontend:
+```bash
+cd ~/Shapebuilder/shapebuilder-front
+pkill -u "$USER" -f "vite.*15174" || true
+nohup npm run dev -- --host 0.0.0.0 --port 15174 > ~/shapebuilder-front.log 2>&1 &
 ```
 
 ## Endpoints backend principaux
@@ -147,8 +133,3 @@ docker compose down -v
 - `DELETE /constructions/{id}`
 - `GET /parties`
 - `POST /parties`
-
-## Tests
-```bash
-mvn test
-```

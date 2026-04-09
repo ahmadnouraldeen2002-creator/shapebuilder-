@@ -11,6 +11,8 @@ public class Construction {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private String nom;
+
     @OneToMany(cascade = CascadeType.ALL)
     private List<Form> formes = new ArrayList<>();
 
@@ -19,6 +21,14 @@ public class Construction {
 
     public Long getId() {
         return id;
+    }
+
+    public String getNom() {
+        return nom;
+    }
+
+    public void setNom(String nom) {
+        this.nom = nom;
     }
 
     public List<Form> getFormes() {

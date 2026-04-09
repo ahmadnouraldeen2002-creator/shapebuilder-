@@ -1,0 +1,5 @@
+.git
+.idea
+target
+shapebuilder-front/node_modules
+shapebuilder-front/dist

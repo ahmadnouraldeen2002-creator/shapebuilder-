@@ -17,8 +17,10 @@ public class DataInitializer implements CommandLineRunner {
     public void run(String... args) {
         if (constructionRepository.count() == 0) {
             Construction constructionVide = new Construction();
+            constructionVide.setNom("Construction vide");
 
             Construction constructionAvecFormes = new Construction();
+            constructionAvecFormes.setNom("Construction exemple");
             constructionAvecFormes.ajouterForme(new Rectangle(3, 2));
             constructionAvecFormes.ajouterForme(new Carre(2));
             constructionAvecFormes.ajouterForme(new Cercle(1));
