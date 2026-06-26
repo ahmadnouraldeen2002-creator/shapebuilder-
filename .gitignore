@@ -1,0 +1,23 @@
+# Maven
+target/
+*.class
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+# Frontend (Node / React / Angular)
+shapebuilder-front/node_modules/
+shapebuilder-front/dist/
+shapebuilder-front/tmp/
+shapebuilder-front/build/
+shapebuilder-front/.angular/
+shapebuilder-front/.next/
+.eslintcache
+
+# OS files
+.DS_Store
+Thumbs.db
