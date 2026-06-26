@@ -9,7 +9,7 @@ target/
 *.ipr
 out/
 
-# Frontend (Node / React / Angular)
+# Frontend (Node / Reract / Angular)
 shapebuilder-front/node_modules/
 shapebuilder-front/dist/
 shapebuilder-front/tmp/
